@@ -7,7 +7,8 @@ A collection of hands-on C/C++ programs exploring core Linux system programming 
 ```
 linux/
 ├── file-copy-syscall/    # Low-level file copying via POSIX open/read/write
-└── fork-and-file-seek/   # Process creation with fork() and file positioning with lseek
+├── fork-and-file-seek/   # Process creation with fork() and file positioning with lseek
+└── daemon_keylogger/     # Keyboard event daemon using /dev/input and systemd
 ```
 
 ## Subfolders
@@ -22,6 +23,10 @@ Two programs covering process management and advanced file I/O:
 
 - **`fork.c`** — Spawns child processes using `fork()` and coordinates parent/child execution with `wait()`.
 - **`lseek_example.c`** — Shows how to navigate a file with `lseek` (`SEEK_SET`, `SEEK_CUR`, `SEEK_END`) and perform positional reads/writes with `pread`/`pwrite`.
+
+### [`daemon_keylogger/`](./daemon_keylogger/)
+
+A Linux daemon that captures raw keyboard events via the kernel input subsystem (`/dev/input/eventX`) and logs keycodes to a file. Deployed as a `systemd` service running as root. Covers `struct input_event`, `EV_KEY` event handling, and systemd unit files.
 
 ## Prerequisites
 

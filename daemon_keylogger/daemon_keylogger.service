@@ -1,0 +1,17 @@
+[Unit]
+Description= Keyboard and Mouse Event Logger Daemon
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/daemon_keylogger
+# Automatically restart the daemon if it crashes
+# Restart=always
+# Wait 5 seconds before restarting
+# RestartSec=5s
+# Since reading /dev/input/eventX requires root privileges, run as root
+User=root
+
+[Install]
+# This defines the boot target. 'multi-user.target' means standard multi-user command-line/graphical mode (equivalent to runlevel 3 or 5)
+WantedBy=multi-user.target
