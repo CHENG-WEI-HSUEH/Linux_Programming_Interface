@@ -1,0 +1,51 @@
+mkdir -p .github/workflows
+cat << 'EOF' > .github/workflows/ci.yml
+name: C++ Tests & Coverage
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permission:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: MPMC
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+            
+      - name: Install gcovr
+        run: sudo apt-get update && sudo apt-get install -y gcovr
+
+      - name: Configure CMake (with coverage)
+        run: cmake -B build-cov -DENABLE_COVERAGE=ON
+  
+      - name: Build
+        run: cmake --build build-cov --parallel
+  
+      - name: Run GoogleTest
+        run: ctest --test-dir build-cov --output-on-failure
+      - name: Generate coverage rate & HTML report
+        run: |
+          mkdir -p coverage
+          echo "### ThreadQ Coverage Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          gcovr -r . --filter "ThreadQ/" build-cov | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          gcovr -r . --filter "ThreadQ/" --html-details coverage/index.html build-cov
+     
+      - name: Upload HTML coverage report
+              uses: actions/upload-artifact@v7
+              with:
+                name: coverage-html
+                path: MPMC/coverage/
+                retention-days: 14
+      EOF
