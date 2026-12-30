@@ -1,6 +1,3 @@
-cd ~/Documents/Linux_Programming_Interface
-mkdir -p .github/workflows
-cat << 'EOF' > .github/workflows/ci.yml
 name: C++ Tests & Coverage
 
 on:
