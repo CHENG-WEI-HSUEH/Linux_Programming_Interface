@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(mv /media/andyhsueh/Storage1/sideproject/linux/w2624 /media/andyhsueh/Storage1/sideproject/linux/file-copy-syscall)",
-      "Bash(mv /media/andyhsueh/Storage1/sideproject/linux/w2625 /media/andyhsueh/Storage1/sideproject/linux/fork-and-file-seek)"
-    ]
-  }
-}
