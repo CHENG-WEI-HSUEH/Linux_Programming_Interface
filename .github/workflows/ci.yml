@@ -1,38 +1,43 @@
+cd ~/Documents/Linux_Programming_Interface
 mkdir -p .github/workflows
 cat << 'EOF' > .github/workflows/ci.yml
 name: C++ Tests & Coverage
 
 on:
   push:
-    branches: ["main"]
+    branches: [ "main" ]
   pull_request:
-    branches: ["main"]
+    branches: [ "main" ]
 
-permission:
+permissions:
   contents: read
 
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
 
+    # Commands run inside MPMC/ where your CMakeLists.txt lives.
+    # Remove this block if CMakeLists.txt is at the repo root instead.
     defaults:
       run:
         working-directory: MPMC
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-            
+
       - name: Install gcovr
         run: sudo apt-get update && sudo apt-get install -y gcovr
 
       - name: Configure CMake (with coverage)
         run: cmake -B build-cov -DENABLE_COVERAGE=ON
-  
+
       - name: Build
         run: cmake --build build-cov --parallel
-  
+
       - name: Run GoogleTest
         run: ctest --test-dir build-cov --output-on-failure
+
       - name: Generate coverage rate & HTML report
         run: |
           mkdir -p coverage
@@ -41,11 +46,15 @@ jobs:
           gcovr -r . --filter "ThreadQ/" build-cov | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           gcovr -r . --filter "ThreadQ/" --html-details coverage/index.html build-cov
-     
+
+      # Optional: uncomment to fail the PR if line coverage drops below 80%
+      # - name: Enforce minimum coverage
+      #   run: gcovr -r . --filter "ThreadQ/" --fail-under-line 80 build-cov
+
       - name: Upload HTML coverage report
-              uses: actions/upload-artifact@v7
-              with:
-                name: coverage-html
-                path: MPMC/coverage/
-                retention-days: 14
-      EOF
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-html
+          path: MPMC/coverage/
+          retention-days: 14
+EOF
