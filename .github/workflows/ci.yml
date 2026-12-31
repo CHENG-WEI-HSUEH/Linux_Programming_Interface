@@ -1,6 +1,3 @@
-cd ~/Documents/Linux_Programming_Interface
-mkdir -p .github/workflows
-cat << 'EOF' > .github/workflows/ci.yml
 name: C++ Tests & Coverage
 
 on:
@@ -16,8 +13,6 @@ jobs:
   build-and-test:
     runs-on: ubuntu-24.04
 
-    # Commands run inside MPMC/ where your CMakeLists.txt lives.
-    # Remove this block if CMakeLists.txt is at the repo root instead.
     defaults:
       run:
         working-directory: MPMC
@@ -47,14 +42,9 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           gcovr -r . --filter "ThreadQ/" --html-details coverage/index.html build-cov
 
-      # Optional: uncomment to fail the PR if line coverage drops below 80%
-      # - name: Enforce minimum coverage
-      #   run: gcovr -r . --filter "ThreadQ/" --fail-under-line 80 build-cov
-
       - name: Upload HTML coverage report
         uses: actions/upload-artifact@v7
         with:
           name: coverage-html
           path: MPMC/coverage/
           retention-days: 14
-EOF

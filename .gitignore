@@ -1,4 +1,4 @@
 EOF
 build/
 build-cov
-test-results.json
+test-results.jsongi
