@@ -12,12 +12,20 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: MPMC
+            filter: "ThreadQ/"
+            artifact: mpmc-coverage-html
+          - dir: ch03_syscalls
+            filter: "BoundaryErrors/"
+            artifact: syscalls-coverage-html
 
-    # Commands run inside MPMC/ where your CMakeLists.txt lives.
-    # Remove this block if CMakeLists.txt is at the repo root instead.
     defaults:
       run:
-        working-directory: MPMC
+        working-directory: ${{ matrix.dir }}
 
     steps:
       - name: Checkout repository
@@ -38,19 +46,18 @@ jobs:
       - name: Generate coverage rate & HTML report
         run: |
           mkdir -p coverage
-          echo "### ThreadQ Coverage Summary" >> "$GITHUB_STEP_SUMMARY"
-          echo '```text' >> "$GITHUB_STEP_SUMMARY"
-          gcovr -r . --filter "ThreadQ/" build-cov | tee -a "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          gcovr -r . --filter "ThreadQ/" --html-details coverage/index.html build-cov
-
-      # Optional: uncomment to fail the PR if line coverage drops below 80%
-      # - name: Enforce minimum coverage
-      #   run: gcovr -r . --filter "ThreadQ/" --fail-under-line 80 build-cov
+          gcovr -r . --filter "${{ matrix.filter }}" --txt=coverage/summary.txt --html-details=coverage/index.html build-cov
+          cat coverage/summary.txt
+          {
+            echo "### ${{ matrix.dir }} Coverage Summary"
+            echo '```text'
+            cat coverage/summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload HTML coverage report
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-html
-          path: MPMC/coverage/
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.dir }}/coverage/
           retention-days: 14
