@@ -46,11 +46,14 @@ jobs:
       - name: Generate coverage rate & HTML report
         run: |
           mkdir -p coverage
-          echo "### ${{ matrix.dir }} Coverage Summary" >> "$GITHUB_STEP_SUMMARY"
-          echo '```text' >> "$GITHUB_STEP_SUMMARY"
-          gcovr -r . --filter "${{ matrix.filter }}" build-cov \vert{} tee -a "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          gcovr -r . --filter "${{ matrix.filter }}" --html-details coverage/index.html build-cov
+          gcovr -r . --filter "${{ matrix.filter }}" --txt=coverage/summary.txt --html-details=coverage/index.html build-cov
+          cat coverage/summary.txt
+          {
+            echo "### ${{ matrix.dir }} Coverage Summary"
+            echo '```text'
+            cat coverage/summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload HTML coverage report
         uses: actions/upload-artifact@v7
