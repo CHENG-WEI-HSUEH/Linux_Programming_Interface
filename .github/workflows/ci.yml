@@ -12,10 +12,20 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: MPMC
+            filter: "ThreadQ/"
+            artifact: mpmc-coverage-html
+          - dir: ch03_syscalls
+            filter: "BoundaryErrors/"
+            artifact: syscalls-coverage-html
 
     defaults:
       run:
-        working-directory: MPMC
+        working-directory: ${{ matrix.dir }}
 
     steps:
       - name: Checkout repository
@@ -36,15 +46,15 @@ jobs:
       - name: Generate coverage rate & HTML report
         run: |
           mkdir -p coverage
-          echo "### ThreadQ Coverage Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "### ${{ matrix.dir }} Coverage Summary" >> "$GITHUB_STEP_SUMMARY"
           echo '```text' >> "$GITHUB_STEP_SUMMARY"
-          gcovr -r . --filter "ThreadQ/" build-cov | tee -a "$GITHUB_STEP_SUMMARY"
+          gcovr -r . --filter "${{ matrix.filter }}" build-cov \vert{} tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          gcovr -r . --filter "ThreadQ/" --html-details coverage/index.html build-cov
+          gcovr -r . --filter "${{ matrix.filter }}" --html-details coverage/index.html build-cov
 
       - name: Upload HTML coverage report
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-html
-          path: MPMC/coverage/
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.dir }}/coverage/
           retention-days: 14
