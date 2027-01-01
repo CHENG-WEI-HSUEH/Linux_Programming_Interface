@@ -22,7 +22,9 @@ jobs:
           - dir: ch03_syscalls
             filter: "BoundaryErrors/"
             artifact: syscalls-coverage-html
-
+          - dir: ch04_universal_io
+            filter: "universal_io/"
+            artifact: universal-io-coverage-html
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
